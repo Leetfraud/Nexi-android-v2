@@ -63,7 +63,19 @@ contents of `firestore.rules` from this project, then **Publish**.
 Test mode lets anyone read and write for 30 days — these rules replace that with the
 real thing: each user reaches only their own records.
 
-## 7. Build and run
+## 7. Create the Realtime Database (used by the Feedback screen)
+
+Firebase Console → **Realtime Database** → **Create database**.
+
+- Location: **United States (us-central1)**. The app expects this address:
+  `https://nexi-7d0d7-default-rtdb.firebaseio.com`
+- Start in **locked mode**.
+- Open the **Rules** tab, paste the contents of `database.rules.json`, then **Publish**.
+
+If you use another project or location, copy the address from the Data tab into
+`DATABASE_URL` in `FeedbackRepo.kt`.
+
+## 8. Build and run
 
 Back in Android Studio: **File → Sync Project with Gradle Files**, then **Run ▶**.
 

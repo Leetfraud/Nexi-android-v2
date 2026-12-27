@@ -1,86 +1,78 @@
 # NEXI — Android Productivity Application
 
-Course project for Mobile Application Development (MAD), Section S — The University of Lahore.
-Kotlin + XML layouts, **Firebase Authentication** and **Cloud Firestore**.
+NEXI brings tasks, notes and a focus timer together in one Android app, so students
+do not lose track of deadlines across different places.
 
-## Before you build
+**Course:** Mobile Application Development (CS02310), Section S, Fall 2026
+**Instructor:** Sir Arslan
+**Department of Software Engineering, The University of Lahore**
 
-Read **FIREBASE_SETUP.md** first. You need to create a Firebase project and drop
-`google-services.json` into `app/` — the build will not succeed without it.
+## Team
 
-## How to run
-
-1. Do everything in `FIREBASE_SETUP.md` (about five minutes).
-2. Open Android Studio → **File → Open** → select this `Nexi` folder.
-3. Let Gradle sync. Install **Android SDK 34** if it asks.
-4. Pick an emulator (Pixel, API 24+) or a connected phone, then press **Run ▶**.
-
-The emulator needs an internet connection — all data goes to Firebase.
-
-## What's implemented
-
-| Doc feature | Where |
+| Name | SAP ID |
 |---|---|
-| User Authentication | `LoginActivity`, `RegisterActivity` — Firebase Auth email/password |
-| Home Dashboard | `MainActivity` — greeting, 4 live summary tiles, shortcuts |
-| Task Manager | `TasksActivity` — add / edit / complete / delete, due date picker, priority |
-| Smart Notes | `NotesActivity` — create / open / edit / delete |
-| Focus Mode | `FocusActivity` — 5/15/25 min countdown, start, pause, resume, stop, records sessions |
-| Profile & Activity | `ProfileActivity` — account details, five activity totals, log out |
+| Malaika Akram | 70149700 |
+| Azmeer Arif | 70149655 |
+| Fasseh ur Rehman | 70147860 |
 
-## Firebase design
+## Main features
 
-**Authentication** — Firebase Authentication, email and password. The app never sees,
-sends or stores a password itself, which satisfies the security note in section 7 of
-the documentation.
+- Animated splash screen, sign up, login and logout
+- Home dashboard with live totals and shortcuts
+- Tasks: add, view, edit, complete, delete, search and filter
+- Notes: add, view, edit and delete
+- Focus timer: start, pause, resume and stop, with completed sessions recorded
+- Profile with activity totals and saved settings
+- Feedback screen
 
-**Cloud Firestore** — four collections, matching the database design table:
+## Tools and database
+
+Android Studio, Kotlin, XML layouts, Material Components, Glide, Firebase
+Authentication, Cloud Firestore, Firebase Realtime Database and SharedPreferences.
+Runs on Android 7.0 (API 24) and newer.
+
+## Lab coverage
+
+| Lab | Topic | Where it is used |
+|---|---|---|
+| 1 & 2 | OOP | `Models.kt` (constructors, getters and setters through `var`), `ArrayList`, `HashMap` and `try-catch` in `FirebaseRepo.kt` and `FeedbackRepo.kt` |
+| 3 | First Android app | XML layouts, `findViewById`, `setOnClickListener` and Toasts on every screen |
+| 4 | Images, Intents, lifecycle, wave | Glide and local banner in `HomeFragment`; `onResume` in `TaskDetailActivity`; `bg_wave.xml` on splash, login and sign up |
+| 5 | Splash, icon, sign up | `SplashActivity` with `anim/`, `ic_launcher`, `LoginActivity` to `RegisterActivity` with `putExtra` / `getStringExtra` |
+| 6 | Bottom navigation, fragments | `MainActivity` with five fragments through `FragmentManager` |
+| 7 | RecyclerView, ListView, ScrollView | `TaskAdapter` and `NoteAdapter` with CardView rows; ListView in `FeedbackActivity`; ScrollView on forms |
+| 8 | Intent data, SharedPreferences | Selected task and note passed by Intent; settings in `Prefs.kt` |
+| 9 | Realtime Database | `FeedbackRepo.kt` and `FeedbackActivity` |
+| 10 | Firestore | Forms save to Firestore; lists update live with `addSnapshotListener()` |
+| 11 | Firebase Authentication | Register, login, login check in `SplashActivity`, logout, profile stored in Firestore |
+| 12 | Firestore CRUD | Full CRUD on tasks and notes, AlertDialog before delete, `whereEqualTo` query, search and filter |
+
+## Database design
+
+**Cloud Firestore**
 
 | Collection | Fields |
 |---|---|
 | `users/{uid}` | name, email, createdAt |
-| `tasks/{autoId}` | userId, title, description, dueDate, priority, isDone, createdAt |
-| `notes/{autoId}` | userId, title, content, createdAt, updatedAt |
-| `focus_sessions/{autoId}` | userId, durationMinutes, startTime, endTime, completed |
+| `tasks/{id}` | userId, title, description, dueDate, priority, isDone, createdAt |
+| `notes/{id}` | userId, title, content, createdAt, updatedAt |
+| `focus_sessions/{id}` | userId, durationMinutes, startTime, endTime, completed |
 
-Every query filters on `userId`, and `firestore.rules` enforces the same restriction
-on the server — so even a modified app could not read another account's records.
+**Realtime Database:** `feedback/{uid}/{id}` with message and createdAt
 
-Sorting is done on the device rather than in the query. A Firestore query that filters
-*and* orders needs a composite index to be built first; sorting locally means the app
-works the moment Firestore is switched on.
+`firestore.rules` and `database.rules.json` let each user reach only their own data.
+The app passes the password to Firebase Authentication over an encrypted connection
+and never saves it.
 
-## Project structure
+## How to run
 
-```
-Nexi/
-├── FIREBASE_SETUP.md       ← start here
-├── firestore.rules         ← paste into Firebase Console
-└── app/
-    ├── google-services.json   ← YOU ADD THIS (step 3 of the setup)
-    └── src/main/java/com/nexi/app/
-        ├── data/
-        │   ├── Models.kt           User, Task, Note, FocusSession, ActivityStats
-        │   └── FirebaseRepo.kt     every Firebase Auth + Firestore call
-        └── ui/
-            ├── SplashActivity.kt
-            ├── LoginActivity.kt
-            ├── RegisterActivity.kt
-            ├── MainActivity.kt     Home dashboard
-            ├── TasksActivity.kt    + TaskAdapter.kt
-            ├── NotesActivity.kt    + NoteAdapter.kt
-            ├── FocusActivity.kt
-            └── ProfileActivity.kt
-```
+1. Clone this repository and open the folder in Android Studio.
+2. Let Gradle sync. Install Android SDK 34 if asked.
+3. Choose an emulator or phone with internet access and press Run.
 
-## Taking the six screenshots for section 9
+To use your own Firebase project instead, follow `FIREBASE_SETUP.md`.
 
-1. Sign up with a test account → **Screenshot 1** (Login / Registration).
-2. Add 3–4 tasks, 2 notes and complete one 5-minute focus session so the numbers aren't zeros.
-3. Home → **Screenshot 2**. Tasks → **Screenshot 3**. Notes → **Screenshot 4**.
-4. Focus Mode mid-countdown → **Screenshot 5**. Profile → **Screenshot 6**.
+## Known limitations
 
-In the emulator, the camera icon in the right-hand toolbar saves a screenshot.
-
-Worth adding as a bonus: a screenshot of the Firestore **Data** tab showing your
-documents, which proves the backend connection for objective 7.
+- The focus timer stops if the app is closed.
+- There are no reminders or notifications, and no password reset.

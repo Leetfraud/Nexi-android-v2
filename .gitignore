@@ -9,4 +9,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+*.jks
+*.keystore
 # note: app/google-services.json is required to build — see FIREBASE_SETUP.md
