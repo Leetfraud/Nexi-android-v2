@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nexi_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <TextView
+                style="@style/NexiHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Profile &amp; Settings" />
+
+            <androidx.cardview.widget.CardView
+                style="@style/NexiCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:background="@drawable/bg_timer_ring"
+                            android:contentDescription="Profile picture"
+                            android:padding="14dp"
+                            android:src="@drawable/ic_person" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvName"
+                                style="@style/NexiNavTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="20sp" />
+
+                            <TextView
+                                android:id="@+id/tvEmail"
+                                style="@style/NexiMuted" />
+
+                            <TextView
+                                android:id="@+id/tvJoined"
+                                style="@style/NexiMuted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                style="@style/NexiSection"
+                android:text="Activity totals" />
+
+            <androidx.cardview.widget.CardView
+                style="@style/NexiCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:id="@+id/tvStatTasksDone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:textColor="@color/nexi_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvStatTasksPending"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:textColor="@color/nexi_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvStatNotes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:textColor="@color/nexi_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvStatSessions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:textColor="@color/nexi_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvStatMinutes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:textColor="@color/nexi_text"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                style="@style/NexiSection"
+                android:text="Settings" />
+
+            <androidx.cardview.widget.CardView
+                style="@style/NexiCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        style="@style/NexiMuted"
+                        android:text="Default focus length" />
+
+                    <RadioGroup
+                        android:id="@+id/rgDefaultLength"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/rbDef5"
+                            style="@style/NexiRadio"
+                            android:text="5 min" />
+
+                        <RadioButton
+                            android:id="@+id/rbDef15"
+                            style="@style/NexiRadio"
+                            android:text="15 min" />
+
+                        <RadioButton
+                            android:id="@+id/rbDef25"
+                            style="@style/NexiRadio"
+                            android:text="25 min" />
+                    </RadioGroup>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/swBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:text="Show picture on Home"
+                        android:textColor="@color/nexi_text" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFeedback"
+                style="@style/NexiButtonSoft"
+                android:text="Send feedback"
+                android:layout_marginTop="22dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                style="@style/NexiButtonSoft"
+                android:text="Log out"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/nexi_danger" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

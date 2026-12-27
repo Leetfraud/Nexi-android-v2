@@ -2,72 +2,74 @@ package com.nexi.app.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.nexi.app.R
 import com.nexi.app.data.FirebaseRepo
-import com.nexi.app.databinding.ActivityMainBinding
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
-/** Home Dashboard — welcome message, task summary and shortcuts. */
+/** Holds the bottom navigation bar and the five main fragments. */
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
+    private lateinit var bottomNav: BottomNavigationView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.activity_main)
 
         if (!FirebaseRepo.isSignedIn()) {
-            goToLogin()
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
             return
         }
 
-        binding.cardTasks.setOnClickListener { open(TasksActivity::class.java) }
-        binding.cardNotes.setOnClickListener { open(NotesActivity::class.java) }
-        binding.cardFocus.setOnClickListener { open(FocusActivity::class.java) }
-        binding.cardProfile.setOnClickListener { open(ProfileActivity::class.java) }
+        bottomNav = findViewById(R.id.bottomNav)
+        bottomNav.setOnItemSelectedListener { item ->
+            showTab(item.itemId)
+            true
+        }
+        if (savedInstanceState == null) showTab(R.id.nav_home)
 
-        binding.tvDate.text =
-            SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date())
+        // Back goes to Home first, and leaves the app only from Home.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (bottomNav.selectedItemId != R.id.nav_home) openTab(R.id.nav_home) else finish()
+            }
+        })
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (!FirebaseRepo.isSignedIn()) return
-        refresh()
+    /** Lets a fragment switch to another tab. */
+    fun openTab(itemId: Int) {
+        bottomNav.selectedItemId = itemId
     }
 
-    private fun refresh() {
-        FirebaseRepo.loadProfile { user ->
-            val firstName = user?.name?.split(" ")?.firstOrNull().orEmpty()
-            binding.tvGreeting.text =
-                if (firstName.isBlank()) greeting() else "${greeting()}, $firstName"
+    /**
+     * Fragments are hidden instead of replaced, so the focus timer keeps running
+     * while the user looks at another tab.
+     */
+    private fun showTab(itemId: Int) {
+        val tag = when (itemId) {
+            R.id.nav_tasks -> "tasks"
+            R.id.nav_notes -> "notes"
+            R.id.nav_focus -> "focus"
+            R.id.nav_profile -> "profile"
+            else -> "home"
         }
+        val transaction = supportFragmentManager.beginTransaction()
+        for (fragment in supportFragmentManager.fragments) transaction.hide(fragment)
 
-        FirebaseRepo.loadStats { stats ->
-            binding.tvPendingCount.text = stats.tasksPending.toString()
-            binding.tvDoneCount.text = stats.tasksDone.toString()
-            binding.tvNotesCount.text = stats.notes.toString()
-            binding.tvFocusCount.text = stats.sessionsCompleted.toString()
-        }
+        val existing = supportFragmentManager.findFragmentByTag(tag)
+        if (existing != null) transaction.show(existing)
+        else transaction.add(R.id.fragmentContainer, createFragment(tag), tag)
+        transaction.commit()
     }
 
-    private fun greeting(): String =
-        when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-            in 5..11 -> "Good morning"
-            in 12..16 -> "Good afternoon"
-            else -> "Good evening"
-        }
-
-    private fun open(target: Class<*>) = startActivity(Intent(this, target))
-
-    private fun goToLogin() {
-        val intent = Intent(this, LoginActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-        finish()
+    private fun createFragment(tag: String): Fragment = when (tag) {
+        "tasks" -> TasksFragment()
+        "notes" -> NotesFragment()
+        "focus" -> FocusFragment()
+        "profile" -> ProfileFragment()
+        else -> HomeFragment()
     }
 }

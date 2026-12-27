@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local image: shown while the online banner loads, or when there is no internet -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="160dp"
+    android:viewportWidth="360" android:viewportHeight="160">
+    <path android:fillColor="@color/nexi_surface_alt" android:pathData="M0,0h360v160h-360z" />
+    <path android:fillColor="@color/nexi_primary_dark" android:pathData="M0,120C90,70 180,160 360,90V160H0Z" />
+    <path android:fillColor="@color/nexi_primary" android:pathData="M150,40h60v8h-60zM150,60h60v8h-60zM150,80h40v8h-40z" />
+    <path android:fillColor="@color/nexi_accent" android:pathData="M132,40h8v8h-8zM132,60h8v8h-8zM132,80h8v8h-8z" />
+</vector>

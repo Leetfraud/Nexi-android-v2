@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nexi_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <TextView
+                style="@style/NexiHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Task Manager" />
+
+            <TextView
+                android:id="@+id/tvTaskSummary"
+                style="@style/NexiMuted" />
+
+            <EditText
+                android:id="@+id/etSearch"
+                style="@style/NexiInput"
+                android:hint="Search tasks"
+                android:inputType="text" />
+
+            <RadioGroup
+                android:id="@+id/rgFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbAll"
+                    style="@style/NexiRadio"
+                    android:text="All"
+                    android:checked="true" />
+
+                <RadioButton
+                    android:id="@+id/rbPending"
+                    style="@style/NexiRadio"
+                    android:text="Pending" />
+
+                <RadioButton
+                    android:id="@+id/rbDone"
+                    style="@style/NexiRadio"
+                    android:text="Completed" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="24dp"
+            android:text="No tasks yet.\nTap + to add your first one."
+            android:textColor="@color/nexi_text_muted"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTasks"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="90dp" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAdd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="22dp"
+        android:contentDescription="Add task"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/nexi_primary"
+        app:tint="@color/white" />
+</FrameLayout>

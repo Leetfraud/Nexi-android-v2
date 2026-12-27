@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wave background used on the splash, login and register screens -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="200dp"
+    android:viewportWidth="360" android:viewportHeight="200">
+    <path android:fillColor="#334A6BE0" android:pathData="M0,0H360V150C300,205 240,105 180,150C120,195 60,115 0,170Z" />
+    <path android:fillColor="#664A6BE0" android:pathData="M0,0H360V120C300,170 240,75 180,120C120,165 60,85 0,140Z" />
+    <path android:fillColor="@color/nexi_primary_dark" android:pathData="M0,0H360V90C300,135 240,45 180,90C120,135 60,55 0,110Z" />
+</vector>

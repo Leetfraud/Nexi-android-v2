@@ -1,44 +1,46 @@
 package com.nexi.app.ui
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.nexi.app.R
 import com.nexi.app.data.Note
-import com.nexi.app.databinding.ItemNoteBinding
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Connects the note list to the CardView rows in the RecyclerView. */
 class NoteAdapter(
-    private var items: List<Note>,
     private val onOpen: (Note) -> Unit,
     private val onDelete: (Note) -> Unit
 ) : RecyclerView.Adapter<NoteAdapter.NoteViewHolder>() {
 
-    inner class NoteViewHolder(val binding: ItemNoteBinding) :
-        RecyclerView.ViewHolder(binding.root)
+    private var items: List<Note> = ArrayList()
+    private val dateFormat = SimpleDateFormat("d MMM yyyy, h:mm a", Locale.getDefault())
+
+    class NoteViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val tvTitle: TextView = view.findViewById(R.id.tvTitle)
+        val tvContent: TextView = view.findViewById(R.id.tvContent)
+        val tvUpdated: TextView = view.findViewById(R.id.tvUpdated)
+        val btnDelete: View = view.findViewById(R.id.btnDelete)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoteViewHolder {
-        val binding = ItemNoteBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return NoteViewHolder(binding)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_note, parent, false)
+        return NoteViewHolder(view)
     }
 
     override fun getItemCount(): Int = items.size
 
     override fun onBindViewHolder(holder: NoteViewHolder, position: Int) {
         val note = items[position]
-        val b = holder.binding
-
-        b.tvTitle.text = note.title
-        b.tvContent.text = if (note.content.isBlank()) "(empty note)" else note.content
-        b.tvUpdated.text = "Updated " + SimpleDateFormat(
-            "d MMM yyyy, h:mm a", Locale.getDefault()
-        ).format(Date(note.updatedAt))
-
-        b.root.setOnClickListener { onOpen(note) }
-        b.btnDelete.setOnClickListener { onDelete(note) }
+        holder.tvTitle.text = note.title
+        holder.tvContent.text = note.content
+        holder.tvUpdated.text = "Updated ${dateFormat.format(Date(note.updatedAt))}"
+        holder.itemView.setOnClickListener { onOpen(note) }
+        holder.btnDelete.setOnClickListener { onDelete(note) }
     }
 
     fun submit(newItems: List<Note>) {

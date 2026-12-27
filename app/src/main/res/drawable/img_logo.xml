@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="@color/nexi_surface" android:pathData="M48,4a44,44 0,1 0,0.01 0z" />
+    <path android:fillColor="@color/nexi_primary" android:pathData="M32,28h7l18,24V28h7v40h-7L39,44v24h-7z" />
+</vector>

@@ -23,11 +23,12 @@
 
         <activity android:name=".ui.LoginActivity" android:exported="false" />
         <activity android:name=".ui.RegisterActivity" android:exported="false" />
-        <activity android:name=".ui.MainActivity" android:exported="false" />
-        <activity android:name=".ui.TasksActivity" android:exported="false" />
-        <activity android:name=".ui.NotesActivity" android:exported="false" />
-        <activity android:name=".ui.FocusActivity" android:exported="false" />
-        <activity android:name=".ui.ProfileActivity" android:exported="false" />
+        <activity android:name=".ui.MainActivity" android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity android:name=".ui.TaskDetailActivity" android:exported="false" />
+        <activity android:name=".ui.TaskFormActivity" android:exported="false" />
+        <activity android:name=".ui.NoteFormActivity" android:exported="false" />
+        <activity android:name=".ui.FeedbackActivity" android:exported="false" />
     </application>
 
 </manifest>

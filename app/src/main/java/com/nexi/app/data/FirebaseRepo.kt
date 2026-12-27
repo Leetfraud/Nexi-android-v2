@@ -1,10 +1,15 @@
 package com.nexi.app.data
 
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 /**
- * Every call the app makes to Firebase lives here.
+ * Firebase Authentication and Cloud Firestore calls live here.
+ *
+ * (Realtime Database calls are in FeedbackRepo.)
  *
  * Authentication  -> Firebase Authentication (email + password)
  * Data            -> Cloud Firestore
@@ -19,14 +24,15 @@ import com.google.firebase.firestore.FirebaseFirestore
  * on it, so one account can never see another account's records. The security
  * rules in firestore.rules enforce the same thing on the server.
  *
- * Passwords are handled entirely by Firebase Authentication. The app never sees,
- * sends or stores a password itself.
+ * The app passes the typed password to Firebase Authentication over an encrypted
+ * connection. It never saves the password on the phone or in Firestore.
  */
 object FirebaseRepo {
 
     private val auth: FirebaseAuth get() = FirebaseAuth.getInstance()
     private val db: FirebaseFirestore get() = FirebaseFirestore.getInstance()
 
+    private const val TAG = "FirebaseRepo"
     private const val USERS = "users"
     private const val TASKS = "tasks"
     private const val NOTES = "notes"
@@ -125,8 +131,6 @@ object FirebaseRepo {
     }
 
     fun updateTask(task: Task, onDone: (String?) -> Unit) {
-        val uid = currentUserId() ?: return onDone("You are not signed in")
-        if (task.userId != uid) return onDone("That task is not yours")
         db.collection(TASKS).document(task.id).update(
             mapOf(
                 "title" to task.title,
@@ -152,40 +156,53 @@ object FirebaseRepo {
             .addOnFailureListener { onDone(friendly(it)) }
     }
 
+    /** Reads one task again, so the detail screen is fresh after an edit. */
+    fun getTask(taskId: String, onResult: (Task?) -> Unit) {
+        db.collection(TASKS).document(taskId).get()
+            .addOnSuccessListener { doc -> onResult(if (doc.exists()) toTask(doc) else null) }
+            .addOnFailureListener { onResult(null) }
+    }
+
     /**
-     * Sorting happens on the device, not in the query. A Firestore query that
-     * filters and orders at the same time needs a composite index, and keeping
-     * the sort here means the app works the moment Firestore is switched on.
+     * Live updates: Firestore calls onResult now and again after every change.
+     * The query filters by userId. Sorting happens on the phone, because filtering
+     * and ordering together in Firestore would need a composite index.
      */
-    fun loadTasks(onResult: (List<Task>, String?) -> Unit) {
-        val uid = currentUserId() ?: return onResult(emptyList(), "You are not signed in")
-        db.collection(TASKS).whereEqualTo("userId", uid).get()
-            .addOnSuccessListener { snapshot ->
-                val tasks = snapshot.documents.map { doc ->
-                    Task(
-                        id = doc.id,
-                        userId = doc.getString("userId") ?: uid,
-                        title = doc.getString("title") ?: "",
-                        description = doc.getString("description") ?: "",
-                        dueDate = doc.getString("dueDate") ?: "",
-                        priority = doc.getString("priority") ?: "Medium",
-                        isDone = doc.getBoolean("isDone") ?: false,
-                        createdAt = doc.getLong("createdAt") ?: 0L
-                    )
-                }.sortedWith(
+    fun listenTasks(onResult: (List<Task>, String?) -> Unit): ListenerRegistration? {
+        val uid = currentUserId() ?: return null
+        return db.collection(TASKS).whereEqualTo("userId", uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) {
+                    onResult(emptyList(), friendly(error))
+                    return@addSnapshotListener
+                }
+                val tasks = ArrayList<Task>()
+                for (doc in snapshot.documents) toTask(doc)?.let { tasks.add(it) }
+                val priorityOrder = hashMapOf("High" to 0, "Medium" to 1, "Low" to 2)
+                tasks.sortWith(
                     compareBy<Task> { it.isDone }
-                        .thenBy {
-                            when (it.priority) {
-                                "High" -> 0
-                                "Medium" -> 1
-                                else -> 2
-                            }
-                        }
+                        .thenBy { priorityOrder[it.priority] ?: 1 }
                         .thenByDescending { it.createdAt }
                 )
                 onResult(tasks, null)
             }
-            .addOnFailureListener { onResult(emptyList(), friendly(it)) }
+    }
+
+    /** A badly formed document is skipped and logged instead of crashing the app. */
+    private fun toTask(doc: DocumentSnapshot): Task? = try {
+        Task(
+            id = doc.id,
+            userId = doc.getString("userId") ?: "",
+            title = doc.getString("title") ?: "",
+            description = doc.getString("description") ?: "",
+            dueDate = doc.getString("dueDate") ?: "",
+            priority = doc.getString("priority") ?: "Medium",
+            isDone = doc.getBoolean("isDone") ?: false,
+            createdAt = doc.getLong("createdAt") ?: 0L
+        )
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not read task ${doc.id}", e)
+        null
     }
 
     // ----------------------------------------------------------------
@@ -225,23 +242,33 @@ object FirebaseRepo {
             .addOnFailureListener { onDone(friendly(it)) }
     }
 
-    fun loadNotes(onResult: (List<Note>, String?) -> Unit) {
-        val uid = currentUserId() ?: return onResult(emptyList(), "You are not signed in")
-        db.collection(NOTES).whereEqualTo("userId", uid).get()
-            .addOnSuccessListener { snapshot ->
-                val notes = snapshot.documents.map { doc ->
-                    Note(
-                        id = doc.id,
-                        userId = doc.getString("userId") ?: uid,
-                        title = doc.getString("title") ?: "",
-                        content = doc.getString("content") ?: "",
-                        createdAt = doc.getLong("createdAt") ?: 0L,
-                        updatedAt = doc.getLong("updatedAt") ?: 0L
-                    )
-                }.sortedByDescending { it.updatedAt }
+    fun listenNotes(onResult: (List<Note>, String?) -> Unit): ListenerRegistration? {
+        val uid = currentUserId() ?: return null
+        return db.collection(NOTES).whereEqualTo("userId", uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) {
+                    onResult(emptyList(), friendly(error))
+                    return@addSnapshotListener
+                }
+                val notes = ArrayList<Note>()
+                for (doc in snapshot.documents) toNote(doc)?.let { notes.add(it) }
+                notes.sortByDescending { it.updatedAt }
                 onResult(notes, null)
             }
-            .addOnFailureListener { onResult(emptyList(), friendly(it)) }
+    }
+
+    private fun toNote(doc: DocumentSnapshot): Note? = try {
+        Note(
+            id = doc.id,
+            userId = doc.getString("userId") ?: "",
+            title = doc.getString("title") ?: "",
+            content = doc.getString("content") ?: "",
+            createdAt = doc.getLong("createdAt") ?: 0L,
+            updatedAt = doc.getLong("updatedAt") ?: 0L
+        )
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not read note ${doc.id}", e)
+        null
     }
 
     // ----------------------------------------------------------------
@@ -268,69 +295,70 @@ object FirebaseRepo {
             .addOnFailureListener { onDone(friendly(it)) }
     }
 
-    fun loadSessions(onResult: (List<FocusSession>, String?) -> Unit) {
-        val uid = currentUserId() ?: return onResult(emptyList(), "You are not signed in")
-        db.collection(SESSIONS).whereEqualTo("userId", uid).get()
-            .addOnSuccessListener { snapshot ->
-                val sessions = snapshot.documents.map { doc ->
-                    FocusSession(
-                        id = doc.id,
-                        userId = doc.getString("userId") ?: uid,
-                        durationMinutes = (doc.getLong("durationMinutes") ?: 0L).toInt(),
-                        startTime = doc.getLong("startTime") ?: 0L,
-                        endTime = doc.getLong("endTime") ?: 0L,
-                        completed = doc.getBoolean("completed") ?: false
-                    )
-                }.sortedByDescending { it.endTime }
+    fun listenSessions(onResult: (List<FocusSession>, String?) -> Unit): ListenerRegistration? {
+        val uid = currentUserId() ?: return null
+        return db.collection(SESSIONS).whereEqualTo("userId", uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) {
+                    onResult(emptyList(), friendly(error))
+                    return@addSnapshotListener
+                }
+                val sessions = ArrayList<FocusSession>()
+                for (doc in snapshot.documents) toSession(doc)?.let { sessions.add(it) }
                 onResult(sessions, null)
             }
-            .addOnFailureListener { onResult(emptyList(), friendly(it)) }
+    }
+
+    private fun toSession(doc: DocumentSnapshot): FocusSession? = try {
+        FocusSession(
+            id = doc.id,
+            userId = doc.getString("userId") ?: "",
+            durationMinutes = (doc.getLong("durationMinutes") ?: 0L).toInt(),
+            startTime = doc.getLong("startTime") ?: 0L,
+            endTime = doc.getLong("endTime") ?: 0L,
+            completed = doc.getBoolean("completed") ?: false
+        )
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not read focus session ${doc.id}", e)
+        null
     }
 
     // ----------------------------------------------------------------
-    // Dashboard / profile totals — Use Case 5
+    // Totals for Home and Profile — Use Case 5
     // ----------------------------------------------------------------
 
-    /** Reads all three collections, then reports the totals once they are all in. */
-    fun loadStats(onResult: (ActivityStats) -> Unit) {
-        var tasksPending = 0
-        var tasksDone = 0
-        var noteCount = 0
-        var sessionsDone = 0
-        var minutes = 0
-        var finished = 0
-
-        fun step() {
-            finished++
-            if (finished == 3) {
-                onResult(
-                    ActivityStats(tasksPending, tasksDone, noteCount, sessionsDone, minutes)
-                )
+    /** Watches all three collections and reports new totals after every change. */
+    fun listenStats(onResult: (ActivityStats) -> Unit): List<ListenerRegistration> {
+        val stats = ActivityStats()
+        val tasks = listenTasks { list, error ->
+            if (error == null) {
+                stats.tasksDone = list.count { it.isDone }
+                stats.tasksPending = list.size - stats.tasksDone
+                onResult(stats)
             }
         }
-
-        loadTasks { tasks, _ ->
-            tasksDone = tasks.count { it.isDone }
-            tasksPending = tasks.size - tasksDone
-            step()
+        val notes = listenNotes { list, error ->
+            if (error == null) {
+                stats.notes = list.size
+                onResult(stats)
+            }
         }
-        loadNotes { notes, _ ->
-            noteCount = notes.size
-            step()
+        val sessions = listenSessions { list, error ->
+            if (error == null) {
+                val completed = list.filter { it.completed }
+                stats.sessionsCompleted = completed.size
+                stats.focusMinutes = completed.sumOf { it.durationMinutes }
+                onResult(stats)
+            }
         }
-        loadSessions { sessions, _ ->
-            val completed = sessions.filter { it.completed }
-            sessionsDone = completed.size
-            minutes = completed.sumOf { it.durationMinutes }
-            step()
-        }
+        return listOfNotNull(tasks, notes, sessions)
     }
 
     // ----------------------------------------------------------------
 
     /** Turns a Firebase exception into something readable on screen. */
-    private fun friendly(e: Exception): String {
-        val message = e.localizedMessage ?: "Something went wrong"
+    private fun friendly(e: Exception?): String {
+        val message = e?.localizedMessage ?: "Something went wrong"
         return when {
             message.contains("password is invalid", true) ||
                 message.contains("no user record", true) ||

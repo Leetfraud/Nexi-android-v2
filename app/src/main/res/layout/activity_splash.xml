@@ -1,25 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/nexi_bg"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:background="@color/nexi_bg">
 
-    <TextView
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_wave" />
+
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:letterSpacing="0.15"
-        android:text="@string/app_name"
-        android:textColor="@color/nexi_primary"
-        android:textSize="52sp"
-        android:textStyle="bold" />
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="@string/tagline"
-        android:textColor="@color/nexi_text_muted"
-        android:textSize="15sp" />
-</LinearLayout>
+        <ImageView
+            android:id="@+id/imgLogo"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:contentDescription="NEXI logo"
+            android:src="@drawable/img_logo" />
+
+        <TextView
+            android:id="@+id/tvAppName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:letterSpacing="0.15"
+            android:text="@string/app_name"
+            android:textColor="@color/nexi_primary"
+            android:textSize="46sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTagline"
+            style="@style/NexiMuted"
+            android:text="@string/tagline" />
+    </LinearLayout>
+</FrameLayout>
